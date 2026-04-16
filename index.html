@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location Mapper</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f3f6fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --success-bg: #ecfdf5;
+            --success-text: #047857;
+            --success-border: #a7f3d0;
+            --error-bg: #fef2f2;
+            --error-text: #b91c1c;
+            --error-border: #fecaca;
+            --info-bg: #eff6ff;
+            --info-text: #1d4ed8;
+            --info-border: #bfdbfe;
+            --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, #e8f0ff 0%, transparent 30%),
+                radial-gradient(circle at top right, #eefaf2 0%, transparent 25%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+
+        .app-card {
+            width: 100%;
+            max-width: 860px;
+            background: var(--card);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(229, 231, 235, 0.9);
+        }
+
+        .hero {
+            padding: 36px 36px 24px;
+            background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: 36px;
+            line-height: 1.15;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.6;
+            max-width: 640px;
+        }
+
+        .content {
+            padding: 28px 36px 36px;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .step {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 18px;
+            background: #fcfcfd;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            background: var(--primary-soft);
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .step h2 {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .step p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .upload-panel {
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 24px;
+            background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+        }
+
+        .upload-panel h3 {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        .upload-panel .panel-text {
+            margin: 0 0 20px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .drop-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 18px;
+            padding: 28px 20px;
+            text-align: center;
+            background: #f8fbff;
+            transition: 0.2s ease;
+            margin-bottom: 18px;
+        }
+
+        .drop-zone.dragover {
+            border-color: var(--primary);
+            background: #eff6ff;
+            transform: scale(1.01);
+        }
+
+        .drop-zone h4 {
+            margin: 0 0 8px;
+            font-size: 20px;
+        }
+
+        .drop-zone p {
+            margin: 0 0 16px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .button,
+        .file-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 46px;
+            padding: 0 18px;
+            border-radius: 12px;
+            border: none;
+            font-size: 15px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .button-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .button-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .button-secondary {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--line);
+        }
+
+        .button-secondary:hover {
+            background: #f9fafb;
+        }
+
+        .button:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .hidden-input {
+            display: none;
+        }
+
+        .selected-file {
+            min-height: 24px;
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 18px;
+        }
+
+        .selected-file.has-file {
+            color: var(--text);
+            font-weight: bold;
+        }
+
+        .status {
+            display: none;
+            margin-top: 8px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.info {
+            background: var(--info-bg);
+            color: var(--info-text);
+            border: 1px solid var(--info-border);
+        }
+
+        .status.success {
+            background: var(--success-bg);
+            font-weight: 500;
+            color: var(--success-text);
+            border: 1px solid var(--success-border);
+        }
+
+        .status.error {
+            background: var(--error-bg);
+            color: var(--error-text);
+            border: 1px solid var(--error-border);
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+            margin-right: 8px;
+        }
+
+        .button.loading .spinner {
+            display: inline-block;
+        }
+
+        .button.loading {
+            pointer-events: none;
+        }
+
+        .tips {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 14px;
+            background: #f9fafb;
+            border: 1px dashed #d1d5db;
+        }
+
+        .tips strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .tips ul {
+            margin: 0;
+            padding-left: 18px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 760px) {
+            .hero,
+            .content {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .hero h1 {
+                font-size: 30px;
+            }
+
+            .steps {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .button,
+            .file-label {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="app-card">
+            <div class="hero">
+                <div class="hero-badge">Excel Processing Tool</div>
+                <h1>Location Mapper</h1>
+                <p>
+                    Download the template, fill in your data, upload the file,
+                    and get back a processed Excel output in one flow.
+                </p>
+            </div>
+
+            <div class="content">
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h2>Download</h2>
+                        <p>Start with the official template so the workbook has the correct structure.</p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h2>Upload</h2>
+                        <p>Select your completed Excel file or drag it into the upload box.</p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h2>Receive Output</h2>
+                        <p>Once processing finishes, the browser will automatically download the result file.</p>
+                    </div>
+                </div>
+
+                <div class="upload-panel">
+                    <h3>Process your file</h3>
+                    <p class="panel-text">
+                        Use the template, complete it, then upload the file below.
+                    </p>
+
+                    <div id="dropZone" class="drop-zone">
+                        <h4>Drag and drop your Excel file here</h4>
+                        <p>or use the button below to choose a file manually</p>
+
+                        <div class="actions">
+                            <a href="/api/download-template" class="button button-secondary">
+                                Download Template
+                            </a>
+
+                            <label for="fileInput" class="file-label button-secondary">
+                                Choose Excel File
+                            </label>
+
+                            <button type="button" class="button button-primary" id="submitButton" disabled>
+                                <span class="spinner"></span>
+                                <span id="submitButtonText">Upload File</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        class="hidden-input"
+                        accept=".xlsx,.xls"
+                    >
+
+                    <div id="selectedFile" class="selected-file">
+                        No file selected yet.
+                    </div>
+
+                    <div id="status" class="status"></div>
+
+                    <div class="tips">
+                        <strong>Before uploading:</strong>
+                        <ul>
+                            <li>Use the provided template.</li>
+                            <li>Keep the required sheet names and headers unchanged.</li>
+                            <li>Upload an Excel file only.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById("fileInput");
+        const dropZone = document.getElementById("dropZone");
+        const submitButton = document.getElementById("submitButton");
+        const submitButtonText = document.getElementById("submitButtonText");
+        const statusBox = document.getElementById("status");
+        const selectedFile = document.getElementById("selectedFile");
+
+        function setStatus(message, type) {
+            let icon = "";
+
+            if (type === "success") {
+                icon = "✔ ";
+            } else if (type === "error") {
+                icon = "✖ ";
+            } else if (type === "info") {
+                icon = "⏳ ";
+            }
+
+            statusBox.textContent = icon + message;
+            statusBox.className = "status show " + type;
+        }
+
+        function clearStatus() {
+            statusBox.textContent = "";
+            statusBox.className = "status";
+        }
+
+        function setLoadingState(isLoading) {
+            submitButton.disabled = isLoading;
+
+            if (isLoading) {
+                submitButton.classList.add("loading");
+                submitButtonText.textContent = "Processing...";
+            } else {
+                submitButton.classList.remove("loading");
+                submitButtonText.textContent = "Upload and Process";
+            }
+        }
+
+        function isExcelFile(file) {
+            if (!file) {
+                return false;
+            }
+
+            const fileName = file.name.toLowerCase();
+            return fileName.endsWith(".xlsx") || fileName.endsWith(".xls");
+        }
+
+        function updateSelectedFile(file) {
+            if (!file) {
+                selectedFile.textContent = "No file selected yet.";
+                selectedFile.className = "selected-file";
+                return;
+            }
+
+            selectedFile.textContent = "Selected file: " + file.name;
+            selectedFile.className = "selected-file has-file";
+        }
+
+        function handleChosenFile(file) {
+            if (!file) {
+                submitButton.disabled = true;
+                return;
+            }
+
+            if (!isExcelFile(file)) {
+                setStatus("Only Excel files (.xlsx or .xls) are allowed.", "error");
+                fileInput.value = "";
+                updateSelectedFile(null);
+                submitButton.disabled = true;
+                return;
+            }
+
+            clearStatus();
+            updateSelectedFile(file);
+
+            // ✅ Enable button when valid file is selected
+            submitButton.disabled = false;
+        }
+
+        fileInput.addEventListener("change", function () {
+            const file = fileInput.files[0];
+            handleChosenFile(file);
+        });
+
+        dropZone.addEventListener("dragover", function (event) {
+            event.preventDefault();
+            dropZone.classList.add("dragover");
+        });
+
+        dropZone.addEventListener("dragleave", function () {
+            dropZone.classList.remove("dragover");
+        });
+
+        dropZone.addEventListener("drop", function (event) {
+            event.preventDefault();
+            dropZone.classList.remove("dragover");
+
+            const files = event.dataTransfer.files;
+
+            if (!files || files.length === 0) {
+                return;
+            }
+
+            const file = files[0];
+
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            fileInput.files = dataTransfer.files;
+
+            handleChosenFile(file);
+        });
+
+        submitButton.addEventListener("click", async function () {
+            const file = fileInput.files[0];
+
+            if (!file) {
+                setStatus("Please choose or drop an Excel file first.", "error");
+                return;
+            }
+
+            if (!isExcelFile(file)) {
+                setStatus("Only Excel files (.xlsx or .xls) are allowed.", "error");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            setLoadingState(true);
+            setStatus("Your file is being uploaded and processed. Please wait...", "info");
+
+            try {
+                const response = await fetch("/api/upload", {
+                    method: "POST",
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    let errorMessage = "Something went wrong while processing the file.";
+
+                    try {
+                        const errorData = await response.json();
+                        if (errorData.detail) {
+                            errorMessage = errorData.detail;
+                        }
+                    } catch (jsonError) {
+                    }
+
+                    setStatus("Error: " + errorMessage, "error");
+                    return;
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+
+                // ✅ Show success FIRST
+                setStatus("File processed successfully. Downloading your file...", "success");
+
+                // Small delay so user sees it
+                setTimeout(() => {
+                    const downloadLink = document.createElement("a");
+                    downloadLink.href = url;
+                    downloadLink.download = "output.xlsx";
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    downloadLink.remove();
+
+                    window.URL.revokeObjectURL(url);
+                }, 800);
+            } catch (error) {
+                console.error(error);
+                setStatus("Could not connect to the server. Please check that the backend is running.", "error");
+            } finally {
+                setLoadingState(false);
+
+                // Optional: reset after upload
+                fileInput.value = "";
+                updateSelectedFile(null);
+                submitButton.disabled = true;
+            }
+        });
+    </script>
+</body>
+</html>
